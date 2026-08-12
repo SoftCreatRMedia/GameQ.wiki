@@ -84,6 +84,7 @@ A smaller group of plugin-, HTTP-, REST-, or master-backed protocols exposes ext
 | `cfx` | `web_port` | query port | Port serving `players.json` and `info.json`. |
 | `hytaleone` | `auth_token` | none | OneQuery V2 authentication token. |
 | `hytaleone` | `query_players` | `true` | Request advertised player-list pages. |
+| `metin2` | `admin_page_query` | `false` | Use the restricted read-only `IS_SERVER_UP` and `USER_COUNT` interface instead of the public channel-status query. |
 | `fs13`–`fs25` | `web_port` | query port | Dedicated-server web administration port. |
 | `fs13`–`fs25` | `web_code` | empty | Code included in the statistics-feed request. |
 | `palworld` | `admin_password` | none | Password required by the REST API. |
@@ -99,6 +100,7 @@ These options are protocol-specific and should not be copied to unrelated server
 
 - `cfx` performs its normal native query and supplements it with HTTP metadata. `cfxinfo` and `cfxplayers` are internal helpers, not normal server types. RageMP uses `gtar` and a different master-list protocol.
 - `hytaleone` expects the OneQuery plugin. Its token is optional unless required by the plugin, and disabling `query_players` still returns basic information.
+- Metin2 normally queries the selected channel directly and reports its availability/load state. Set `admin_page_query` to `true` only when the GameQ host is explicitly allowed through the server's `ADMINPAGE_IP`; this mode additionally returns the exact local, total, and per-empire player counts. It does not expose player names.
 - Farming Simulator uses versioned identifiers. `fs13` and `fs15` parse XML; `fs17`, `fs19`, `fs22`, and `fs25` parse JSON from the web administration feed.
 - Palworld requires its REST API and administrator credentials. Its calculated query port is the client port plus one unless `query_port` overrides it.
 - Factorio and BeamMP match the configured server against their public HTTPS listings. Private or unlisted servers cannot be discovered through those implementations.
@@ -108,7 +110,7 @@ Palworld's official REST service uses Basic authentication over plaintext HTTP. 
 
 ## Credentials and configuration ownership
 
-Keep `auth_token`, `web_code`, `admin_password`, private master destinations, and future protocol secrets in server-side protected configuration. Do not accept them from public request parameters or store them in web-accessible JSON files.
+Keep `auth_token`, `web_code`, `admin_password`, private master destinations, privileged Metin2 query switches, and future protocol secrets in server-side protected configuration. Do not accept them from public request parameters or store them in web-accessible JSON files.
 
 ## Internal test options
 

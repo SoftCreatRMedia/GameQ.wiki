@@ -79,6 +79,8 @@ The `secondstohuman` filter creates `gq_<source-key>_human`, for example:
 
 Native keys are intentionally not standardized. Depending on the selected family, they can include Source rules, GameSpy or Quake cvars, Unreal metadata, Frostbite data, Minecraft plugins, TeamSpeak clients and channels, or fields supplied by an HTTP API, query plugin, or master list.
 
+Metin2's public channel-status query exposes `channels`, `status`, `status_name`, and `accepting_players`. An exact `num_players` value is present only for known extended responses or when the privileged `admin_page_query` mode is enabled. That mode also exposes `num_players_total`, `players_local`, and the `players_shinsoo`, `players_chunjo`, and `players_jinno` counts. It does not return individual player records.
+
 When building a protocol-specific feature:
 
 1. capture representative results from several server versions;

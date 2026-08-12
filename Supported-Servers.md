@@ -137,6 +137,7 @@ The transport column describes the protocol class's native transport. Some ident
 | `lhmp` | Lost Heaven | `lhmp` | `udp` | Stable |
 | `lifeisfeudal` | Life is Feudal | `source` | `udp` | Stable |
 | `m2mp` | Mafia 2 Multiplayer | `m2mp` | `udp` | Stable |
+| `metin2` | Metin2 | `metin2` | `tcp` | Beta |
 | `minecraft` | Minecraft | `gamespy3` | `udp` | Stable |
 | `minecraftbe` | Minecraft Bedrock Edition | `raknet` | `udp` | Stable |
 | `minecraftpe` | MinecraftPE | `raknet` | `udp` | Stable |

@@ -31,7 +31,7 @@ composer audit
 composer bc-check
 ```
 
-`composer bc-check` compares public and protected APIs with GameQ 4.0.0 and should be run before changing an extension point.
+`composer bc-check` compares public and protected APIs with the GameQ 5.0.0 baseline and should be run before changing an extension point. The initial 5.0 release skips this check until the `5.0.0` tag exists; subsequent 5.x changes are checked against that tag.
 
 ## Run a focused test
 

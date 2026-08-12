@@ -2,7 +2,7 @@
 
 [Home](Home) · [Installation](Installation) · [Changelog](https://github.com/SoftCreatRMedia/GameQ/blob/main/CHANGELOG.md)
 
-GameQ 5 preserves the 4.0.0 public and protected API where practical, but its platform requirements and validation are stricter.
+GameQ 5 is a deliberate major-version break. Normal composition-based usage remains familiar, but applications that subclass protocols or filters must review the new native signatures, inheritance changes, and stricter validation before upgrading.
 
 ## Composer package
 
@@ -28,9 +28,9 @@ Review the lockfile and deployed package name rather than assuming that changing
 
 ## Platform requirements
 
-Version 5 requires PHP 8.1 or newer plus `bz2`, `curl`, `libxml`, `simplexml`, and `xml`. Test the exact deployment runtime, not only a development CLI installation.
+Version 5 requires PHP 8.1 or newer plus `curl`, `libxml`, `simplexml`, and `xml`. `bz2` is optional and only needed for bzip2-compressed Source/A2S split responses. Test the exact deployment runtime, not only a development CLI installation.
 
-## API compatibility and deprecation
+## Intentional API changes
 
 Normal `GameQ` usage remains familiar:
 
@@ -42,6 +42,24 @@ $gameQ->addServer([
 ]);
 $results = $gameQ->process();
 ```
+
+Version 5 adds native parameter and return types throughout the public and protected extension API. In particular:
+
+- protocol implementations return arrays from `processResponse()`;
+- filter implementations use `apply(array $result, Server $server): array`;
+- shared-family parsing helpers now declare their buffer, array, scalar, and return types;
+- `Secondstohuman::iterate()` returns the transformed array instead of mutating an array passed by reference.
+
+Custom subclasses must update overridden method signatures to remain compatible with their version 5 parent. Do not copy the old 4.x signatures into a version 5 extension.
+
+Two protocol aliases also have intentional inheritance changes:
+
+- `Minecraftpe` now follows `Minecraftbe` and the RakNet implementation rather than the Java `Minecraft`/GameSpy3 hierarchy;
+- `Squad` now follows the EOS implementation rather than inheriting the Source parser.
+
+Code that called inherited protected helpers, accessed inherited protected properties, or assumed either old parent class must be adapted. Several parser internals were also consolidated into shared traits or rewritten helpers; compare every custom protocol directly with its version 5 parent rather than relying only on its class name.
+
+## Deprecation
 
 `Server::protocol()` is deprecated because its historical nullable return type does not describe an initialized `Server`. New code should use:
 
@@ -78,10 +96,10 @@ Applications with very large lists should review [performance and batching](Perf
 If the application ships subclasses:
 
 1. run them on PHP 8.1 or newer;
-2. add native types only when they remain compatible with the parent contract;
+2. update overridden signatures to match the version 5 parent contract;
 3. check changed shared-family behavior against recorded fixtures;
 4. replace calls to deprecated APIs;
-5. run `composer bc-check` and the application test suite;
+5. run static analysis and the application test suite;
 6. confirm the custom autoloader still resolves `GameQ\Protocols\<Type>` and `GameQ\Filters\<Name>`.
 
 ## Recommended rollout
