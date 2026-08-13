@@ -72,6 +72,14 @@ A change to Source, GameSpy, Quake, Unreal, Doom 3, Frostbite, RakNet, or anothe
 
 Do not make a child protocol “correct” by breaking the parent's established children.
 
+## HTTP JSON and directory protocols
+
+Extend `JsonHttp` when the configured game server exposes a simple, unauthenticated JSON status document over plain HTTP. Define the path, query-port offset, metadata, normalization, and `processJson(array $data): array`. The base constructs the HTTP request, supports IPv4 and IPv6 host headers, validates the HTTP response, decodes JSON with exceptions, and rejects scalar JSON documents.
+
+Extend `OfficialDirectory` only when the game project operates a stable official HTTPS JSON directory. Implement `directoryUrl()`, `findServer()`, and `processResponse()`. Matching must include the advertised port and account for IPv4, IPv6, DNS names, and `directory_address` where appropriate.
+
+Do not use either shared base for authenticated REST APIs, redirects, arbitrary HTTP methods, or multi-request workflows. Those require a purpose-built protocol implementation. See [HTTP and directory protocols](HTTP-and-Directory-Protocols) for the complete contracts and existing implementations.
+
 ## Results and normalization
 
 Retain useful native fields and map common values:

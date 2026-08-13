@@ -53,11 +53,13 @@ The protocol base class defines:
 
 Named game classes often extend a shared family such as `Source`, `Gamespy3`, `Quake3`, or `Unreal2` and override only metadata, port offsets, or normalization.
 
+HTTP-backed protocols can extend `GameQ\Protocols\JsonHttp`. This base directly queries a JSON status endpoint at the configured server and query port through GameQ's TCP pipeline. Protocols backed by an official public server list can instead extend `GameQ\Protocols\OfficialDirectory`, which downloads and caches a validated HTTPS directory before selecting the configured server. See [HTTP and directory protocols](HTTP-and-Directory-Protocols).
+
 ### `GameQ\Query\Native`
 
 The native query implementation opens UDP/TCP/TLS/SSL streams, writes packets, waits for responses, and returns them grouped by socket. It enforces response-size and packet-count limits and keeps TCP records until a complete response is available.
 
-Some protocols perform HTTPS, REST, or master-list work in `beforeSend()` instead of sending a normal native packet. They still return data through the same protocol/result pipeline.
+Some protocols perform HTTPS, REST, or master-list work in `beforeSend()` instead of sending a normal native packet. They still return data through the same protocol/result pipeline. `OfficialDirectory` uses this path; `JsonHttp` sends its HTTP request through the normal TCP query implementation.
 
 ### `GameQ\Buffer`
 

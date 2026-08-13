@@ -23,6 +23,7 @@
 
 - [Supported servers](Supported-Servers)
 - [Protocol families](Protocol-Families)
+- [HTTP and directory protocols](HTTP-and-Directory-Protocols)
 - [Result fields](Result-Fields)
 
 **Development**

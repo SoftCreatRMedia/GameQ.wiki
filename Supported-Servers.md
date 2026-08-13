@@ -58,6 +58,7 @@ The transport column describes the protocol class's native transport. Some ident
 | `bfh` | Battlefield Hardline | `bf3` | `tcp` | Stable |
 | `blackmesa` | Black Mesa | `source` | `udp` | Stable |
 | `brink` | Brink | `source` | `udp` | Stable |
+| `buildandshoot` | Build and Shoot (piqueserver) | `buildandshoot` | `tcp` | Stable |
 | `cfx` | FiveM / CitizenFX | `cfx` | `udp` | Stable |
 | `cfxinfo` | CitizenFX information helper (internal) | `cfxinfo` | `tcp` | Stable |
 | `cfxplayers` | CitizenFX player helper (internal) | `cfxplayers` | `tcp` | Stable |
@@ -132,15 +133,19 @@ The transport column describes the protocol class's native transport. Some ident
 | `killingfloor` | Killing Floor | `unreal2` | `udp` | Stable |
 | `killingfloor2` | Killing Floor 2 | `source` | `udp` | Stable |
 | `kingpin` | Kingpin: Life of Crime | `quake2` | `udp` | Stable |
+| `kspdmp` | Kerbal Space Program DarkMultiPlayer | `kspdmp` | `tcp` | Stable |
 | `l4d` | Left 4 Dead | `source` | `udp` | Stable |
 | `l4d2` | Left 4 Dead 2 | `source` | `udp` | Stable |
 | `lhmp` | Lost Heaven | `lhmp` | `udp` | Stable |
 | `lifeisfeudal` | Life is Feudal | `source` | `udp` | Stable |
+| `luanti` | Luanti | `minetest` | `tcp` | Stable |
 | `m2mp` | Mafia 2 Multiplayer | `m2mp` | `udp` | Stable |
 | `metin2` | Metin2 | `metin2` | `tcp` | Beta |
 | `minecraft` | Minecraft | `gamespy3` | `udp` | Stable |
 | `minecraftbe` | Minecraft Bedrock Edition | `raknet` | `udp` | Stable |
 | `minecraftpe` | MinecraftPE | `raknet` | `udp` | Stable |
+| `mindustry` | Mindustry | `mindustry` | `udp` | Stable |
+| `minetest` | Luanti (formerly Minetest) | `minetest` | `tcp` | Stable |
 | `miscreated` | Miscreated | `source` | `udp` | Stable |
 | `modiverse` | Modiverse | `source` | `udp` | Stable |
 | `mohaa` | Medal of honor: Allied Assault | `gamespy` | `udp` | Stable |
@@ -151,6 +156,8 @@ The transport column describes the protocol class's native transport. Some ident
 | `novalife` | Nova-Life: Amboise | `source` | `udp` | Stable |
 | `ns2` | Natural Selection 2 | `source` | `udp` | Stable |
 | `of` | Open Fortress | `source` | `udp` | Stable |
+| `openmp` | open.mp | `openmp` | `udp` | Stable |
+| `openrct2` | OpenRCT2 | `openrct2` | `tcp` | Stable |
 | `openttd` | Open Transport Tycoon Deluxe | `openttd` | `udp` | Stable |
 | `palworld` | Palworld | `palworld` | `tcp` | Stable |
 | `pixark` | PixARK | `source` | `udp` | Stable |
@@ -163,6 +170,7 @@ The transport column describes the protocol class's native transport. Some ident
 | `raknet` | Raknet Server | `raknet` | `udp` | Stable |
 | `redorchestra2` | Red Orchestra 2 | `source` | `udp` | Stable |
 | `redorchestraostfront` | Red Orchestra: Ostfront 41-45 | `source` | `udp` | Stable |
+| `renegadex` | Renegade X | `renegadex` | `tcp` | Stable |
 | `rfactor` | rFactor | `source` | `udp` | Stable |
 | `rfactor2` | rFactor2 | `source` | `udp` | Stable |
 | `risingstorm2` | Rising Storm 2 | `source` | `udp` | Stable |
@@ -181,6 +189,7 @@ The transport column describes the protocol class's native transport. Some ident
 | `squad` | Squad | `squad` | `tcp` | Stable |
 | `starmade` | StarMade | `starmade` | `tcp` | Stable |
 | `stationeers` | Stationeers | `stationeers` | `tcp` | Stable |
+| `srb2` | Sonic Robo Blast 2 | `srb2` | `udp` | Stable |
 | `stormworks` | Stormworks | `source` | `udp` | Stable |
 | `swat4` | SWAT 4 | `gamespy2` | `udp` | Beta |
 | `teamspeak2` | TeamSpeak 2 | `teamspeak2` | `tcp` | Stable |
@@ -199,7 +208,9 @@ The transport column describes the protocol class's native transport. Some ident
 | `ut2004` | Unreal Tournament 2004 | `unreal2` | `udp` | Stable |
 | `ut3` | Unreal Tournament 3 | `gamespy3` | `udp` | Stable |
 | `valheim` | Valheim | `source` | `udp` | Stable |
+| `vcmp` | Vice City Multiplayer | `vcmp` | `udp` | Stable |
 | `ventrilo` | Ventrilo | `ventrilo` | `udp` | Stable |
+| `vintagestory` | Vintage Story | `vintagestory` | `tcp` | Stable |
 | `vrising` | V Rising | `source` | `udp` | Stable |
 | `warsow` | Warsow | `quake3` | `udp` | Stable |
 | `won` | World Opponent Network | `won` | `udp` | Stable |
