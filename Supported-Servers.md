@@ -213,6 +213,7 @@ The transport column describes the protocol class's native transport. Some ident
 | `vintagestory` | Vintage Story | `vintagestory` | `tcp` | Stable |
 | `vrising` | V Rising | `source` | `udp` | Stable |
 | `warsow` | Warsow | `quake3` | `udp` | Stable |
+| `windrose` | Windrose (requires Windrose+) | `windrose` | `tcp` | Beta |
 | `won` | World Opponent Network | `won` | `udp` | Stable |
 | `wreckfest` | Wreckfest | `source` | `udp` | Stable |
 | `wurm` | Wurm Unlimited | `source` | `udp` | Stable |
@@ -221,5 +222,7 @@ The transport column describes the protocol class's native transport. Some ident
 ## Query-port notes
 
 The table intentionally does not duplicate every port offset. Always place the client/connect port in `host`; GameQ calculates the known query port. Supply `options.query_port` when the server administrator changed it or when the protocol requires it, notably TeamSpeak.
+
+Windrose is a special case: vanilla dedicated servers expose gameplay TCP/UDP ports but no documented status query. The `windrose` identifier therefore requires the optional [Windrose+](https://github.com/HumanGenome/WindrosePlus) plugin, which provides an authenticated JSON status API. GameQ uses the Windrose+ HTTP port `8780` by default; override it with `options.query_port` and provide the dashboard password with `options.dashboard_password`. Keep this dashboard on a trusted network or behind suitable HTTPS/firewall protection. See the [Windrose dedicated-server guide](https://playwindrose.com/dedicated-server-guide/) and the [Windrose+ documentation](https://github.com/HumanGenome/WindrosePlus) for server-side setup.
 
 If a listed game has changed its query format, open an issue with a reproducible, sanitized fixture. See [adding a protocol](Adding-a-Protocol) and [tests and fixtures](Testing).
