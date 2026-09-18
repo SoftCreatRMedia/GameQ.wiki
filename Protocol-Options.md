@@ -30,7 +30,7 @@ Most long-standing UDP and TCP protocols have no additional public options:
 
 | Family | Example identifiers | Normal configuration |
 |---|---|---|
-| Source and GoldSource | `css`, `tf2`, `cs16`, `arkse` | `host`; optionally `query_port`, `query_players`, and `query_rules` |
+| Source and GoldSource | `css`, `tf2`, `cs16`, `arkse`, `dimraeth` | `host`; optionally `query_port`, `query_players`, and `query_rules` |
 | GameSpy | `bf1942`, `bf2`, `crysis`, `minecraft` | `host`; optionally `query_port` |
 | Quake | `quake2`, `quake3`, `cod4`, `urbanterror` | `host`; optionally `query_port` |
 | Unreal 2 | `ut2004`, `unreal2` | `host`; optionally `query_port` |
@@ -91,8 +91,13 @@ A smaller group of plugin-, HTTP-, REST-, or master-backed protocols exposes ext
 | `palworld` | `rest_username` | `admin` | REST API Basic-authentication username. |
 | `palworld` | `http_timeout` | `5` | HTTP connect and request timeout in seconds. |
 | `factorio`, `beammp` | `http_timeout` | `5` | Public-listing request timeout in seconds. |
+| `dragonwilds` | `http_timeout` | `5` | Official EOS authentication and directory timeout, clamped to 1–30 seconds. |
 | `scum` | `master_timeout` | `5` | Master-proxy connection/read timeout in seconds. |
 | `scum` | `master_servers` | built-in list | Ordered compatible master-proxy destinations. |
+| `wardogs` | `query_port` | none | Required WDRCON HTTP API port; it cannot be derived from the gameplay port. |
+| `wardogs` | `rcon_password` | none | Required WDRCON bearer token. Treat it as a high-value administration secret. |
+| `wardogs` | `rcon_scheme` | `http` | WDRCON URL scheme; accepts only `http` or `https`. |
+| `wardogs` | `http_timeout` | `5` | HTTP connect and request timeout in seconds, with a minimum of one second. |
 
 These options are protocol-specific and should not be copied to unrelated server definitions.
 
@@ -104,13 +109,15 @@ These options are protocol-specific and should not be copied to unrelated server
 - Farming Simulator uses versioned identifiers. `fs13` and `fs15` parse XML; `fs17`, `fs19`, `fs22`, and `fs25` parse JSON from the web administration feed.
 - Palworld requires its REST API and administrator credentials. Its calculated query port is the client port plus one unless `query_port` overrides it.
 - Factorio and BeamMP match the configured server against their public HTTPS listings. Private or unlisted servers cannot be discovered through those implementations.
+- Dragonwilds uses fixed `api.epicgames.dev` authentication and matchmaking endpoints with the dedicated-server credential distributed by Jagex. Applications do not configure or receive that credential. Redirects are refused, TLS certificates and hostnames are verified, responses are limited to 8 MiB, and sessions must match the configured public address and exact gameplay port. Ambiguous matches fail instead of returning an arbitrary server.
 - SCUM matches the configured IPv4 address and client port against a master-proxy response. Treat custom `master_servers` as privileged configuration because it controls outbound TCP destinations.
+- WARDOGS queries the separately installed WDRCON API and does not expose unauthenticated server status. GameQ calls only its read-only status, capabilities, players, health, and server-ID endpoints. Redirects are refused, responses are limited to 2 MiB, and `rcon_scheme` controls whether the configured endpoint uses HTTP or HTTPS.
 
 Palworld's official REST service uses Basic authentication over plaintext HTTP. Query it only across a trusted network or tunnel and do not expose the administration endpoint directly to the internet.
 
 ## Credentials and configuration ownership
 
-Keep `auth_token`, `web_code`, `admin_password`, private master destinations, privileged Metin2 query switches, and future protocol secrets in server-side protected configuration. Do not accept them from public request parameters or store them in web-accessible JSON files.
+Keep `auth_token`, `web_code`, `admin_password`, `rcon_password`, private master destinations, privileged Metin2 query switches, and future protocol secrets in server-side protected configuration. Do not accept them from public request parameters or store them in web-accessible JSON files.
 
 ## Internal test options
 

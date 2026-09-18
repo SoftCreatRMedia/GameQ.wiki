@@ -19,7 +19,7 @@ The type identifies the configured game class. The family identifies the parser 
 
 | Family | Transport | Representative identifiers | Characteristics |
 |---|---|---|---|
-| Source/GoldSource | UDP | `css`, `tf2`, `cs16`, `arkse` | A2S information, optional players/rules, challenges, and split packets. |
+| Source/GoldSource | UDP | `css`, `tf2`, `cs16`, `arkse`, `dimraeth` | A2S information, optional players/rules, challenges, and split packets. |
 | GameSpy | UDP | `bf1942`, `ut`, `mohaa` | Backslash-delimited status and player/team fields. |
 | GameSpy 2 | UDP | `arma`, `halo`, `swat4` | Binary records; several implementations remain beta. |
 | GameSpy 3/4 | UDP | `bf2`, `crysis`, `minecraft`, `ut3` | Session/challenge handling and split key/value/player data. |
@@ -29,6 +29,7 @@ The type identifies the configured game class. The family identifies the parser 
 | Doom 3 | UDP | `doom3`, `quake4` | id Tech 4 server information and players. |
 | Frostbite/Battlefield | TCP | `bfbc2`, `bf3`, `bf4`, `bfh` | Framed command responses with server and player records. |
 | RakNet | UDP | `minecraftbe`, `minecraftpe`, `raknet` | Unconnected ping/pong server advertisement. |
+| Epic Online Services | HTTPS | `arksa`, `dragonwilds`, `squad` | Authenticated official directory queries with game-specific typed session attributes. |
 | Valve WON | UDP | `cs15`, `won` | Legacy pre-Steam status format. |
 | All-Seeing Eye | UDP | `ase`, `mta`, `soldat` | Compact legacy server status format. |
 

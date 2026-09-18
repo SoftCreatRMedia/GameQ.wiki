@@ -87,10 +87,12 @@ The transport column describes the protocol class's native transport. Some ident
 | `dal` | Dark and Light | `source` | `udp` | Stable |
 | `dayz` | DayZ Standalone | `source` | `udp` | Stable |
 | `dayzmod` | DayZ Mod | `source` | `udp` | Stable |
+| `dimraeth` | Dimraeth (requires WaygateServer) | `source` | `udp` | Stable |
 | `dod` | Day of Defeat | `source` | `udp` | Stable |
 | `dods` | Day of Defeat: Source | `source` | `udp` | Stable |
 | `doom3` | Doom 3 | `doom3` | `udp` | Stable |
 | `dow` | Days of War | `source` | `udp` | Stable |
+| `dragonwilds` | RuneScape: Dragonwilds | `dragonwilds` | `tcp` | Beta |
 | `eco` | ECO Global Survival | `eco` | `tcp` | Stable |
 | `egs` | Empyrion - Galactic Survival | `source` | `udp` | Stable |
 | `enshrouded` | Enshrouded | `source` | `udp` | Stable |
@@ -212,6 +214,7 @@ The transport column describes the protocol class's native transport. Some ident
 | `ventrilo` | Ventrilo | `ventrilo` | `udp` | Stable |
 | `vintagestory` | Vintage Story | `vintagestory` | `tcp` | Stable |
 | `vrising` | V Rising | `source` | `udp` | Stable |
+| `wardogs` | WARDOGS | `wardogs` | `tcp` | Stable |
 | `warsow` | Warsow | `quake3` | `udp` | Stable |
 | `windrose` | Windrose (requires Windrose+) | `windrose` | `tcp` | Beta |
 | `won` | World Opponent Network | `won` | `udp` | Stable |
@@ -222,6 +225,14 @@ The transport column describes the protocol class's native transport. Some ident
 ## Query-port notes
 
 The table intentionally does not duplicate every port offset. Always place the client/connect port in `host`; GameQ calculates the known query port. Supply `options.query_port` when the server administrator changed it or when the protocol requires it, notably TeamSpeak.
+
+RuneScape: Dragonwilds dedicated servers are discovered through the official Epic Online Services directory. Configure the server's UDP gameplay port in `host` (normally `7777`); the HTTPS directory query then requires an exact match for the public address and advertised bound port. GameQ reports the server name, world, map, current/capacity counts, password state, and build number. Dragonwilds does not expose player names, scores, teams, rules, or a safe direct-join URI through this interface. Incompatible game builds can be absent from the in-game list even while the directory still advertises the server, so compare the returned `version` build when diagnosing visibility.
+
+Vanilla Dimraeth does not provide a status-query interface. The `dimraeth` identifier requires WaygateServer 0.3.6 or newer, which exposes Valve Source/A2S information, player, and rules queries over UDP. Configure the gameplay port in `host` (normally `15569`); the query port defaults to the following port (`15570`) and can be overridden with `options.query_port`. Results can include the server name, map, version, password state, player counts and list, scores, connection times, and Waygate/mod metadata. GameQ intentionally provides no direct-join URI for this integration. The standard `query_players` and `query_rules` Source options apply.
+
+WARDOGS uses the separately installed WDRCON administration API rather than a public native status packet. Its API port has no reliable relationship to the gameplay port, so `options.query_port` and `options.rcon_password` are required. GameQ uses only read-only WDRCON endpoints and can return server/map state, current and maximum player counts, player details, faction scores, match timing, rotation data, build/API versions, health, uptime, connection metrics, and the server ID. The WDRCON token can authorize broader administration actions outside GameQ and must be protected accordingly.
+
+Enshrouded uses Valve's Source/A2S protocol over UDP. The official dedicated server's `queryPort` is also the advertised game port, so use that exact port in `host` (the default is `15637`). GameQ queries the same port; Enshrouded does not use the `+1` offset described by older setup information.
 
 Windrose is a special case: vanilla dedicated servers expose gameplay TCP/UDP ports but no documented status query. The `windrose` identifier therefore requires the optional [Windrose+](https://github.com/HumanGenome/WindrosePlus) plugin, which provides an authenticated JSON status API. GameQ uses the Windrose+ HTTP port `8780` by default; override it with `options.query_port` and provide the dashboard password with `options.dashboard_password`. Keep this dashboard on a trusted network or behind suitable HTTPS/firewall protection. See the [Windrose dedicated-server guide](https://playwindrose.com/dedicated-server-guide/) and the [Windrose+ documentation](https://github.com/HumanGenome/WindrosePlus) for server-side setup.
 
