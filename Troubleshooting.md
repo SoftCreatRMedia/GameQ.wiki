@@ -102,6 +102,19 @@ Unlike direct Source, GameSpy, Quake, Unreal, Frostbite, or voice-server queries
 
 Test from the PHP host, not from a workstation on another network.
 
+### Custom client or proxy problems (5.2+)
+
+All HTTP-backed protocols use the client configured with `GameQ::setHttpClient()`. If the same query works with the default client but fails with an injected client:
+
+1. confirm that the application configures its proxy on the underlying client;
+2. verify that HTTPS certificate and hostname checks are enabled;
+3. disable automatic redirects;
+4. ensure the client honors the request timeout and does not buffer an unbounded body;
+5. confirm that proxy authentication and environment variables are available to the actual PHP worker;
+6. test whether the proxy permits the destination, method, and port used by the selected protocol.
+
+`Psr18Client` cannot impose proxy or timeout options through the PSR-18 interface itself. Configure them on the supplied implementation. `GuzzleClient` applies GameQ's per-request timeout and size policy while retaining settings such as the proxy from the supplied Guzzle client. Native UDP and non-HTTP TCP failures are unrelated to the injected HTTP client.
+
 ## Timeouts on large lists
 
 Reduce `max_servers_per_batch`, move the query into a worker, and cache results. Raising every timeout can make a web request much slower without making blocked servers respond. See [performance](Performance).

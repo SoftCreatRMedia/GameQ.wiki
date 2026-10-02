@@ -82,6 +82,7 @@ A smaller group of plugin-, HTTP-, REST-, or master-backed protocols exposes ext
 | Identifier | Option | Default | Purpose |
 |---|---|---:|---|
 | `cfx` | `web_port` | query port | Port serving `players.json` and `info.json`. |
+| `buildandshoot`, `kspdmp` | `http_timeout` | global query timeout | Direct JSON-over-HTTP request timeout in seconds, with a minimum of one second. |
 | `hytaleone` | `auth_token` | none | OneQuery V2 authentication token. |
 | `hytaleone` | `query_players` | `true` | Request advertised player-list pages. |
 | `metin2` | `admin_page_query` | `false` | Use the restricted read-only `IS_SERVER_UP` and `USER_COUNT` interface instead of the public channel-status query. |

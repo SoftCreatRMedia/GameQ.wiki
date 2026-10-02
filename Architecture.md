@@ -10,7 +10,7 @@ flowchart LR
     B --> C[Server definitions]
     C --> D[Protocol instances]
     D --> E[Query packets]
-    E --> F[Native socket or protocol HTTP/master request]
+    E --> F[Native socket or configured HTTP client]
     F --> G[Raw responses]
     G --> D
     D --> H[Protocol-native Result]
@@ -25,6 +25,7 @@ flowchart LR
 The public facade:
 
 - stores servers and global options;
+- owns the configured HTTP client and propagates it to existing and future protocol instances;
 - chunks servers into bounded batches;
 - coordinates challenge, initial, and follow-up query rounds;
 - delegates native sockets to a query implementation;
@@ -49,17 +50,31 @@ The protocol base class defines:
 - challenge replacement;
 - response-driven follow-up packets;
 - common normalization helpers;
+- injectable HTTP transport access through `setHttpClient()` and `getHttpClient()`;
 - the `processResponse()` contract.
 
 Named game classes often extend a shared family such as `Source`, `Gamespy3`, `Quake3`, or `Unreal2` and override only metadata, port offsets, or normalization.
 
-HTTP-backed protocols can extend `GameQ\Protocols\JsonHttp`. This base directly queries a JSON status endpoint at the configured server and query port through GameQ's TCP pipeline. Protocols backed by an official public server list can instead extend `GameQ\Protocols\OfficialDirectory`, which downloads and caches a validated HTTPS directory before selecting the configured server. See [HTTP and directory protocols](HTTP-and-Directory-Protocols).
+HTTP-backed protocols can extend `GameQ\Protocols\JsonHttp`. This base queries a JSON status endpoint at the configured server and query port through GameQ's configured HTTP client. Protocols backed by an official public server list can instead extend `GameQ\Protocols\OfficialDirectory`, which downloads and caches a validated HTTPS directory before selecting the configured server. Purpose-built HTTP protocols use the same transport for authentication and multi-request workflows. See [HTTP and directory protocols](HTTP-and-Directory-Protocols).
+
+### `GameQ\Http`
+
+The HTTP layer added in GameQ 5.2 separates protocol parsing from the concrete HTTP implementation:
+
+- `ClientInterface` is the transport contract;
+- `Request` carries the method, validated URL and headers, body, timeout, and decoded response-size limit;
+- `Response` carries the status, body, and headers;
+- `CurlClient` is the standalone default;
+- `Psr18Client` adapts PSR-18/PSR-17 implementations;
+- `GuzzleClient` adds Guzzle-specific per-request limits and transport policy.
+
+Applications can inject a transport with `GameQ::setHttpClient()`. Protocols should call `sendHttpRequest()` instead of using cURL, Guzzle, or another HTTP library directly.
 
 ### `GameQ\Query\Native`
 
-The native query implementation opens UDP/TCP/TLS/SSL streams, writes packets, waits for responses, and returns them grouped by socket. It enforces response-size and packet-count limits and keeps TCP records until a complete response is available.
+The native query implementation opens UDP/TCP/TLS/SSL streams, writes non-HTTP protocol packets, waits for responses, and returns them grouped by socket. It enforces response-size and packet-count limits and keeps TCP records until a complete response is available.
 
-Some protocols perform HTTPS, REST, or master-list work in `beforeSend()` instead of sending a normal native packet. They still return data through the same protocol/result pipeline. `OfficialDirectory` uses this path; `JsonHttp` sends its HTTP request through the normal TCP query implementation.
+Some protocols perform HTTPS, REST, or master-list work in `beforeSend()` instead of sending a native packet. They still return data through the same protocol/result pipeline and use the configured HTTP client. `OfficialDirectory`, `JsonHttp`, authenticated APIs, and legacy HTTP packet protocols all share this transport boundary.
 
 ### `GameQ\Buffer`
 
@@ -81,7 +96,7 @@ Filters run after parsing. The default normalize filter adds cross-game fields; 
 2. `process()` divides servers according to `max_servers_per_batch`.
 3. Challenge-capable protocols send and apply their initial challenge.
 4. Each protocol runs `beforeSend()` and supplies its initial packets.
-5. Native responses are collected and stored on the protocol.
+5. HTTP-backed protocols use the configured client; native packet responses are collected through the socket query implementation.
 6. `getFollowUpPackets()` can request more data, bounded by `max_follow_up_rounds`.
 7. `processResponse()` validates and parses all accumulated responses.
 8. GameQ adds online/address/port/type metadata.

@@ -54,7 +54,8 @@ Return an empty array when a valid query establishes that the server is unavaila
 - Bound response sizes, packet counts, decompression output, pagination, and loops.
 - Use `JSON_THROW_ON_ERROR` for JSON.
 - Use `LIBXML_NONET` and internal libxml error handling for untrusted XML.
-- Restrict cURL protocols, status codes, response sizes, redirects, and timeouts.
+- Route HTTP through `sendHttpRequest()` and the configured client; do not call cURL, Guzzle, or a framework client directly from a protocol.
+- Restrict HTTP schemes, methods, status codes, response sizes, redirects, and timeouts.
 - Do not use repeated `array_merge()` in parser loops; append values or assemble once.
 - Preserve ordering where a protocol uses sequence numbers or paginated offsets.
 - Avoid suppressing warnings unless the external API cannot be called safely another way and every return value is checked.
@@ -79,6 +80,8 @@ Extend `JsonHttp` when the configured game server exposes a simple, unauthentica
 Extend `OfficialDirectory` only when the game project operates a stable official HTTPS JSON directory. Implement `directoryUrl()`, `findServer()`, and `processResponse()`. Matching must include the advertised port and account for IPv4, IPv6, DNS names, and `directory_address` where appropriate.
 
 Do not use either shared base for authenticated REST APIs, redirects, arbitrary HTTP methods, or multi-request workflows. Those require a purpose-built protocol implementation. See [HTTP and directory protocols](HTTP-and-Directory-Protocols) for the complete contracts and existing implementations.
+
+Purpose-built HTTP protocols must create validated `GameQ\Http\Request` objects and call the inherited `sendHttpRequest()` helper. This preserves custom-client and proxy support introduced in GameQ 5.2. Do not instantiate `CurlClient`, call `curl_*()`, or create a Guzzle client inside a protocol. Keep credentials in headers or request bodies as required by the remote API, never in exception messages or fixture data.
 
 ## Results and normalization
 

@@ -23,6 +23,18 @@ Most established native query protocols use no credentials. Plugin-, web-, REST-
 
 Load secrets from a secret manager or protected environment/configuration store. Keep them out of client-side code, URLs shown to users, repositories, exception pages, analytics, and public fixtures.
 
+## Preserve the HTTP transport policy
+
+GameQ 5.2 allows applications to inject a custom HTTP client. A custom `ClientInterface` implementation must not weaken the policy expressed by each `Request`:
+
+- allow only the validated HTTP or HTTPS destination supplied by the protocol;
+- honor the request timeout and decoded response-size limit;
+- verify TLS certificates and hostnames;
+- refuse redirects instead of silently following them to another destination;
+- reject malformed headers and do not log URLs, authorization headers, cookies, or response bodies on transfer failure.
+
+The bundled `CurlClient` and optional `GuzzleClient` enforce these rules. With the generic `Psr18Client`, configure transport-level TLS, redirects, proxy, timeouts, and streaming on the underlying client because PSR-18 does not define per-request transport options. Treat proxy URLs and credentials as protected application configuration.
+
 ## Palworld uses plaintext HTTP
 
 The Palworld REST API queried by this implementation uses HTTP Basic authentication over plaintext HTTP. Run it only across a trusted/private network or a network tunnel. Firewall the REST port from the public internet and do not reuse the administrator password elsewhere.

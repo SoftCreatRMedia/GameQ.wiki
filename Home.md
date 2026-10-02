@@ -29,6 +29,7 @@ GameQ queries game and voice servers from PHP and returns protocol-native data t
 
 - [Supported server identifiers](Supported-Servers)
 - [Protocol families](Protocol-Families)
+- [HTTP clients and directory protocols](HTTP-and-Directory-Protocols)
 - [Normalized result fields](Result-Fields)
 
 ### Development and migration

@@ -2,18 +2,73 @@
 
 [Home](Home) · [Architecture](Architecture) · [Protocol options](Protocol-Options) · [Supported identifiers](Supported-Servers)
 
-GameQ provides two shared bases for JSON-backed status protocols. They use different network paths and solve different problems:
+GameQ 5.2.0 introduced a shared, injectable HTTP transport; 5.2.1 includes the same public transport API. Every HTTP request uses the configured `GameQ\Http\ClientInterface`. This includes direct JSON status endpoints, official directories, authenticated REST APIs, Epic Online Services requests, and older protocols that construct HTTP packet templates. Native UDP and non-HTTP TCP queries continue to use GameQ's socket query implementation.
+
+GameQ provides two shared bases for JSON-backed status protocols. They target different endpoints but now share the same HTTP transport:
 
 | Base | Network path | Intended use |
 |---|---|---|
-| `GameQ\Protocols\JsonHttp` | Direct TCP connection to the configured server and query port. | The game server exposes its own JSON-over-HTTP status endpoint. |
-| `GameQ\Protocols\OfficialDirectory` | cURL request to a fixed project-operated HTTPS directory. | Status is advertised through a public server list. |
+| `GameQ\Protocols\JsonHttp` | Configured HTTP client to the server's calculated or overridden query port. | The game server exposes its own JSON-over-HTTP status endpoint. |
+| `GameQ\Protocols\OfficialDirectory` | Configured HTTP client to a fixed project-operated HTTPS directory. | Status is advertised through a public server list. |
 
 A server listed in a directory does not necessarily expose a status endpoint at its own address. Conversely, a direct JSON status endpoint does not imply that the server appears in a public directory.
 
+## Configuring the HTTP transport (5.2+)
+
+`GameQ\Http\CurlClient` is the default and needs no additional Composer package. Applications that do not call `setHttpClient()` retain the normal standalone behavior.
+
+The optional Guzzle adapter preserves client configuration such as a proxy while enforcing the protocol's timeout, TLS verification, redirect refusal, decoded response-size limit, and disabled automatic cookies. Install Guzzle separately:
+
+```sh
+composer require guzzlehttp/guzzle:^7.9
+```
+
+```php
+use GameQ\GameQ;
+use GameQ\Http\GuzzleClient;
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
+
+$factory = new HttpFactory();
+$httpClient = new GuzzleClient(
+    new Client(['proxy' => 'http://proxy.example:8080']),
+    $factory,
+    $factory,
+);
+
+$gameQ = (new GameQ())->setHttpClient($httpClient);
+```
+
+`GameQ\Http\Psr18Client` accepts any PSR-18 client together with PSR-17 request and stream factories. PSR-18 does not define per-request transport options, so configure timeouts, TLS verification, redirect refusal, proxy behavior, and streaming on the underlying client. GameQ bounds the response while reading it, but an implementation may already have buffered the body before returning it.
+
+A transport without PSR support can implement `GameQ\Http\ClientInterface` directly:
+
+```php
+public function send(GameQ\Http\Request $request): GameQ\Http\Response;
+```
+
+Implementations must honor `Request::$timeout` and `Request::$maxResponseBytes`, verify HTTPS certificates and hostnames, refuse redirects, and throw `GameQ\Http\HttpException` for transfer failures. Return HTTP error statuses as `Response` objects; the individual protocol decides whether a status represents an offline server or a protocol error.
+
+`GameQ::setHttpClient()` updates protocols for servers already registered on that instance and applies the client to servers added later. For a separately created `Server`, inject the client through `$server->protocolInstance()->setHttpClient($client)`.
+
+HTTP failures retain GameQ's established offline-result behavior. The selected client is not used for UDP or non-HTTP TCP packets. Directory caches are isolated per client instance, and Windrose authentication cookies remain scoped to the current server query.
+
+### Affected integrations
+
+The 5.2 transport boundary covers every HTTP path rather than only `JsonHttp` and `OfficialDirectory`:
+
+| Category | Examples |
+|---|---|
+| Direct status and web feeds | Build and Shoot, DarkMultiPlayer, Eco, Farming Simulator, Stationeers, TShock, and Cfx/FiveM HTTP subqueries |
+| Public listings and official directories | BeamMP, Factorio, Luanti/Minetest, Vintage Story, Renegade X, and OpenRCT2 |
+| Epic Online Services | ARK: Survival Ascended, RuneScape: Dragonwilds, and Squad directory/authentication requests |
+| Authenticated or plugin APIs | Palworld, WARDOGS/WDRCON, and Windrose+ |
+
+Protocol-specific authentication and matching rules remain unchanged. Injection replaces only the HTTP transport; it does not turn a directory-backed protocol into a direct server query or remove required credentials.
+
 ## `JsonHttp`
 
-`JsonHttp` extends the generic `Http` protocol. It sends a direct HTTP/1.1 `GET` request through GameQ's normal TCP query implementation:
+`JsonHttp` extends the generic `Http` protocol. It constructs a direct HTTP/1.1 `GET` request and sends it through the configured HTTP client:
 
 ```http
 GET /configured-path HTTP/1.1
@@ -26,7 +81,7 @@ IPv6 literals are enclosed in brackets in the `Host` header. The configured clie
 
 The shared response processing:
 
-1. combines the received TCP response records;
+1. combines the received response records;
 2. validates the HTTP status line and header terminator;
 3. accepts only successful `2xx` responses;
 4. decodes the body with `JSON_THROW_ON_ERROR`;
@@ -36,7 +91,7 @@ The shared response processing:
 
 Invalid HTTP framing, a non-success status, malformed JSON, or a scalar JSON document raises `ProtocolException`. Raw JSON bodies without an HTTP envelope are accepted for deterministic protocol fixtures.
 
-`JsonHttp` deliberately does not implement authentication, HTTPS through cURL, redirects, arbitrary methods, or custom request bodies. A service requiring those features needs a purpose-built protocol.
+`JsonHttp` deliberately does not implement authentication, redirects, arbitrary methods, or custom request bodies. A service requiring those features needs a purpose-built protocol. HTTPS is available to protocols whose transport selects it and remains subject to the configured client's security policy.
 
 ### Implementing a subclass
 
@@ -87,15 +142,15 @@ The `kspdmp` identifier queries DarkMultiPlayer's optional status document at `/
 
 Players may be advertised as a comma-separated string or structured JSON entries. GameQ supports both and maps `nickname` to the player name. DarkMultiPlayer's HTTP status port is configurable and may be disabled, so `6703` is a convention rather than a guarantee.
 
-These direct implementations use GameQ's normal query timeout. They do not use the cURL-specific `http_timeout` option.
+These direct implementations use the per-server `http_timeout` option when configured and otherwise inherit GameQ's normal query timeout. The option is transport-independent; it is no longer specific to cURL.
 
 ## `OfficialDirectory`
 
-`OfficialDirectory` is an abstract base for JSON server lists operated by a game project. It does not query the configured game server directly. During `beforeSend()`, it downloads a fixed directory URL and lets the concrete implementation find the matching advertised address and port.
+`OfficialDirectory` is an abstract base for JSON server lists operated by a game project. It does not query the configured game server directly. During `beforeSend()`, it downloads a fixed directory URL through the configured HTTP client and lets the concrete implementation find the matching advertised address and port.
 
 The shared downloader enforces:
 
-- HTTPS-only cURL requests;
+- HTTPS-only requests;
 - HTTP status `200`;
 - `Accept: application/json` and a `GameQ` user agent;
 - a configurable connection/request timeout through `http_timeout`, defaulting to five seconds;

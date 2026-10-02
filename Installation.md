@@ -20,7 +20,7 @@ PHP 8.1 through 8.5 are covered by the regular test matrix. PHP 8.6 coverage is 
 Install the maintained fork with:
 
 ```sh
-composer require softcreatr/gameq:^5.0
+composer require softcreatr/gameq:^5.2
 ```
 
 Then load Composer in your application:
@@ -46,6 +46,18 @@ require_once '/path/to/GameQ/src/GameQ/Autoloader.php';
 ```
 
 Composer remains preferable because it validates required PHP extensions, reports the optional `ext-bz2` suggestion, and produces a deterministic dependency graph.
+
+## Optional HTTP clients (5.2+)
+
+GameQ's default HTTP transport uses `ext-curl` and needs no additional package. To integrate an application-managed Guzzle client, install Guzzle separately:
+
+```sh
+composer require guzzlehttp/guzzle:^7.9
+```
+
+The `GameQ\Http\GuzzleClient` adapter uses Guzzle's bundled PSR-17 factory. `GameQ\Http\Psr18Client` can instead wrap another PSR-18 client when compatible PSR-17 request and stream factories are available. Neither Guzzle nor the PSR interfaces are required when the default `CurlClient` is used.
+
+See [HTTP and directory protocols](HTTP-and-Directory-Protocols) for injection examples, proxy behavior, and the transport's security requirements.
 
 ## Verify the installation
 

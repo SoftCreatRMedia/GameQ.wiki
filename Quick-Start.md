@@ -66,6 +66,26 @@ $results = $gameQ->process();
 
 The result is keyed by each explicit `id`. Without an `id`, GameQ uses the resolved address and client port.
 
+## Use an application-managed HTTP client
+
+GameQ 5.2 and newer can route all HTTP-backed protocols through a custom client. This does not affect native UDP or non-HTTP TCP queries.
+
+```php
+use GameQ\GameQ;
+use GameQ\Http\GuzzleClient;
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\HttpFactory;
+
+$factory = new HttpFactory();
+$gameQ = (new GameQ())->setHttpClient(new GuzzleClient(
+    new Client(['proxy' => 'http://proxy.example:8080']),
+    $factory,
+    $factory,
+));
+```
+
+The client applies to servers already added to this `GameQ` instance and to servers added afterward. See [HTTP and directory protocols](HTTP-and-Directory-Protocols) for the default cURL client, generic PSR-18 integration, custom transports, limits, and security requirements.
+
 ## Load server definitions from JSON
 
 `servers.json`:

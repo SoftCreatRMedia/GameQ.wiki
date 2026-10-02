@@ -42,6 +42,12 @@ vendor/bin/phpunit --filter 'GameQ\\Tests\\Protocols\\Source'
 
 Use a focused test while iterating, then run `composer test` before considering the change complete.
 
+For changes to the GameQ 5.2 HTTP transport or an HTTP-backed protocol, also run:
+
+```sh
+vendor/bin/phpunit tests/Http
+```
+
 ## Generate a protocol fixture
 
 The extensionless CLI script queries one real server and stores its raw and parsed responses:
@@ -99,6 +105,8 @@ Fixtures can contain player names, addresses, rules, server descriptions, tokens
 - internal addresses or identifiers that should not be public.
 
 Use synthetic responses for credentialed HTTP protocols. Existing tests inject decoded API/master responses specifically to avoid live network calls and secrets.
+
+HTTP protocol tests should inject `GameQ\Tests\Fixtures\HttpClient` instead of starting a live request. Assert the generated `GameQ\Http\Request` method, URL, headers, body, timeout, and response limit where they are part of the contract. Add regressions for non-success status codes, transfer failures, oversized bodies, redirects, and cache/cookie isolation as applicable.
 
 ## Test class conventions
 
