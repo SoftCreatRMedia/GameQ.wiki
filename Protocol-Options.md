@@ -22,7 +22,7 @@ Unknown options are retained for third-party protocol extensions but otherwise i
 |---|---|---|
 | `query_port` | `int` or decimal string | Override the query port calculated from the client port. Must be between 1 and 65535. |
 
-The option applies at the `Server` level and is available to every protocol. Use it whenever an administrator changed the query port from the game-specific default.
+The option applies at the `Server` level to network-addressed protocols. Use it whenever an administrator changed the query port from the game-specific default. Virtual directory targets, currently `chupathingy`, reject a supplied `host` or `query_port` because neither represents their target.
 
 ## Established native protocol families
 
@@ -41,6 +41,28 @@ Most long-standing UDP and TCP protocols have no additional public options:
 
 Named protocols inherit their family's behavior and can override port offsets or normalization. Use the named game identifier when one exists; use a generic family identifier only for another compatible server implementation.
 
+## Additional official dedicated-server integrations
+
+| Identifier | Configure in `host` | Query default | Notes |
+|---|---|---|---|
+| `nuclearoption` | Gameplay address, normally UDP `7777` | Gameplay + 1 (`7778`) | Ports are independently configurable. Supply `query_port` whenever it differs from +1. Hidden servers may not answer. |
+| `limpmode` | Reachable A2S socket, normally UDP `27016` | Same as `host` | This is not a gameplay/relay endpoint. Remote access requires an explicitly reachable query socket. |
+| `heroslegacy` | Gameplay address, normally UDP `7777` | Fixed UDP `27016` | Independent ports; set `query_port` if changed. `query_rules` defaults to `false` because the tested server did not answer RULES. |
+| `ruinstofortress` | Gameplay address, normally UDP `7777` | Fixed UDP `27015` | No unverified custom offset. Specify another actual query socket through `query_port`; the tested build did not expose its advertised custom sockets. |
+
+All four reuse Source's `query_players` / `query_rules` switches and require no query authentication. Their advertised password flags describe server output, not verified join-password enforcement. No direct-join URI has been verified for these integrations.
+
+`dieneuekrone` is a separate HTTPS-directory query. Set the master's gameplay address/port (normally UDP `7777`) in `host`, not the private report port `7778`. The `query_port` option is not used for matching or fetching this directory. The service URL is fixed and cannot be replaced by a URL in options or a returned record.
+
+| Die Neue Krone option | Type / default | Meaning |
+|---|---|---|
+| `server_id` | Optional lowercase hexadecimal string, 16–64 characters | Pin the public master ID in addition to address/port matching. Never a registration secret. |
+| `directory_address` | Optional hostname or IP string | Match the exact advertised hostname spelling when it differs from the resolved `host`. Does not trigger DNS lookups of directory-supplied names. |
+| `directory_cache_ttl` | Integer seconds, default `30`; `0` disables caching | Reuse the fixed directory response through the configured HTTP client. Cached stale heartbeats still cannot mark a server online. |
+| `http_timeout` | Positive integer seconds, default `5` | Timeout for the HTTPS directory request. |
+
+Only schema 1, at most 500 masters and 32 rooms per master are accepted. Master IDs and room IDs must be unique. Expired/ambiguous/malformed records stay offline. The existing transport verifies TLS, refuses redirects and bounds the decoded response to 16 MiB. No web-admin password, heartbeat key, client ticket or server-registration secret is required or returned. See [Supported Servers](Supported-Servers) for the captured data and experimental limitations.
+
 ## Source-family optional queries
 
 Source-family servers can skip the optional A2S player and rules requests:
@@ -58,6 +80,79 @@ Source-family servers can skip the optional A2S player and rules requests:
 | `query_rules` | `true` | Request A2S rules when available. |
 
 The initial A2S information query still runs. Disable optional requests when an application needs only basic status or when a server blocks player/rules queries.
+
+Delverium/Lodestone inherits these optional queries. Both `password` and normalized `gq_password` retain the advertised bit; GameQ does not verify authentication. Lodestone 0.2.6 reported zero even with a join password configured. Its fixed map label must not be mistaken for the world name.
+
+Subnautica 2/BeaconServer also inherits the Source player/rules switches. Configure the gameplay port (default `27015`); the derived query port is `27017` (+2), unless `query_port` is explicitly set. Querying needs no RCON, HTTP-admin or join password. `gq_password` is the responder's advertised flag, not a test of authentication. Map `Awake` is a fixed label and scores are zero. The game plugin must be running: after its heartbeat expires, the query supervisor stops replying even if the supervisor itself remains alive.
+
+## Chupathingy: invite-keyed public directory
+
+```php
+$gameQ->addServer([
+    'type' => 'chupathingy',
+    // Deliberately no host and no query port.
+    'options' => [
+        'server_invite' => $invite, // exactly 64 hexadecimal characters
+        'http_timeout' => 5,
+        'directory_cache_ttl' => 5,
+    ],
+]);
+```
+
+| Option | Default | Meaning |
+|---|---:|---|
+| `server_invite` | required | Exactly 64 hexadecimal characters; a `halo://join/<token>` URI is also accepted and normalized to the lowercase token. Legacy 44-character invites are not supported. |
+| `http_timeout` | `5` | HTTP request timeout in seconds, clamped to 1–30. |
+| `directory_cache_ttl` | `5` | Client-scoped directory-cache lifetime in seconds, clamped to 0–60; zero disables reuse. |
+
+The HTTPS endpoint is fixed in code. Arbitrary directory URLs are not accepted.
+TLS verification stays enabled, redirects are refused, and responses are bounded
+to 32 KiB, 64 records and 22 tab-separated fields per record. Invalid/duplicate
+target matches fail closed. `directory_response` exists only for trusted offline
+fixture injection; do not expose it as an owner-facing server option.
+
+The default result ID is `chupathingy:<invite>`; `id` can override it as usual.
+Network metadata is genuinely absent: `gq_address`, `gq_port_client` and
+`gq_port_query` are `null`, while `gq_joinlink` is the validated invite URI. Do not
+substitute the directory hostname or HTTPS port 443. Consumers using `Server`
+objects directly must handle their nullable address properties; the typed
+`ip()`/port accessors are for network-addressed targets and throw when unavailable.
+No directory request duration should be presented as game-server ping.
+
+Only sessions published in the public directory are discoverable. Native
+`player_count` preserves the directory's count separately from GameQ's `players`
+roster array. Team IDs are roster assignments, not invented team names. Missing
+password state, scores, rules and latency remain unknown.
+
+## Dot Query Protocol (DQP1)
+
+```php
+$gameQ->addServer([
+    'type' => 'dotquery',
+    'host' => '192.0.2.10:28766',
+    'options' => [
+        'query_port' => 27099, // obtain the actual value from the operator
+        'query_gzip' => true,
+    ],
+]);
+```
+
+| Option | Default | Meaning |
+|---|---:|---|
+| `query_port` | same as `host` port | Actual UDP DQP listener port; there is no universal game default. |
+| `query_gzip` | `true` | Advertise support for gzip responses. |
+| `query_conditional` | `false` | Send the cached revision on subsequent queries by this protocol instance to the same endpoint and section set. An unchanged reply reuses the previous sections and preserves the returned `unchanged` marker. Timers/performance may therefore be cached, not freshly measured. |
+| `query_perf` | `false` | Request the optional native performance section. |
+| `query_stats` | `false` | Request optional server statistics. |
+| `query_player_stats` | `false` | Request optional player statistics; subject to the server's privacy configuration. |
+
+Default sections are `info`, `players`, `rules`, `game`, `teams`, `rotation` and
+`build`. Native sections and their metadata are retained. The exchange requires
+an address/port-bound challenge; transaction/cookie consistency and fragment
+identity are checked. Limits are 16 fragments, 1,174 payload bytes per datagram
+and 1 MiB decompressed JSON. Malformed, conflicting, incomplete and ERROR replies
+do not produce an online result. WebSocket querying and optional response-signature
+verification are not implemented; no signing/admin secret is requested.
 
 ## TeamSpeak query port
 

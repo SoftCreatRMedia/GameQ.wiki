@@ -30,6 +30,9 @@ The type identifies the configured game class. The family identifies the parser 
 | Frostbite/Battlefield | TCP | `bfbc2`, `bf3`, `bf4`, `bfh` | Framed command responses with server and player records. |
 | RakNet | UDP | `minecraftbe`, `minecraftpe`, `raknet` | Unconnected ping/pong server advertisement. |
 | Epic Online Services | HTTPS | `arksa`, `dragonwilds`, `squad` | Authenticated official directory queries with game-specific typed session attributes. |
+| Dot Query Protocol | UDP | `dotquery` | DQP1 challenge exchange, fragmented JSON, optional gzip and conditional revisions; not its separate A2S compatibility mode. |
+| Official HTTP directories | HTTPS | `luanti`, `vintagestory`, `dieneuekrone` | Fixed public directory endpoints with deterministic address/port matching and protocol-specific schemas. |
+| Invite-keyed virtual directory | HTTPS | `chupathingy` | Public CE Delta List records matched by invite token; no invented public IP/port. |
 | Valve WON | UDP | `cs15`, `won` | Legacy pre-Steam status format. |
 | All-Seeing Eye | UDP | `ase`, `mta`, `soldat` | Compact legacy server status format. |
 

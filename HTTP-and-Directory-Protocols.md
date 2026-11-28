@@ -4,12 +4,13 @@
 
 GameQ 5.2.0 introduced a shared, injectable HTTP transport; 5.2.1 includes the same public transport API. Every HTTP request uses the configured `GameQ\Http\ClientInterface`. This includes direct JSON status endpoints, official directories, authenticated REST APIs, Epic Online Services requests, and older protocols that construct HTTP packet templates. Native UDP and non-HTTP TCP queries continue to use GameQ's socket query implementation.
 
-GameQ provides two shared bases for JSON-backed status protocols. They target different endpoints but now share the same HTTP transport:
+GameQ provides shared bases for JSON status endpoints, official address-matched directories, and addressless directory targets. They use the same injectable HTTP transport:
 
 | Base | Network path | Intended use |
 |---|---|---|
 | `GameQ\Protocols\JsonHttp` | Configured HTTP client to the server's calculated or overridden query port. | The game server exposes its own JSON-over-HTTP status endpoint. |
 | `GameQ\Protocols\OfficialDirectory` | Configured HTTP client to a fixed project-operated HTTPS directory. | Status is advertised through a public server list. |
+| `GameQ\Protocols\VirtualHttp` | Configured HTTP client to a concrete protocol's fixed directory endpoint. | A session has an invite/identity but no public gameplay address or port; the payload need not be JSON. |
 
 A server listed in a directory does not necessarily expose a status endpoint at its own address. Conversely, a direct JSON status endpoint does not imply that the server appears in a public directory.
 
@@ -156,11 +157,11 @@ The shared downloader enforces:
 - a configurable connection/request timeout through `http_timeout`, defaulting to five seconds;
 - a hard 16 MiB response limit, including streamed or chunked downloads;
 - JSON decoding with exceptions;
-- process-local reuse by directory URL through `directory_cache_ttl`, defaulting to 30 seconds.
+- process-local reuse by HTTP-client instance and directory URL through `directory_cache_ttl`, defaulting to 30 seconds.
 
 Set `directory_cache_ttl` to `0` to force a fresh download for every query. This is not a persistent cache and is not shared between PHP workers.
 
-Concrete implementations match the configured query port and advertised address. Set `directory_address` when GameQ uses an internal IP, alternate DNS name, proxy address, or another value that differs from the public listing.
+Concrete implementations select the matching advertised address and port according to the directory's schema. Most use the configured query port; Die Neue Krone matches the master's client/gameplay port instead, because its report channel is internal-only. Where supported, set `directory_address` when the configured address differs from the public listing.
 
 If a directory is unavailable, invalid, oversized, or does not contain the configured server, the result is offline. Directory-backed protocols cannot discover private or intentionally unlisted servers.
 
@@ -183,9 +184,16 @@ Keep directory matching deterministic and include the port. Handle IPv4, IPv6, D
 | `vintagestory` | Matches the advertised `serverIP` endpoint and retains metadata such as server name, game version, play style, mods, password state, and population. |
 | `renegadex` | Matches the official IP and port, combines the advertised name prefix/name, and exposes map, population, player limit, password state, and server variables. |
 | `openrct2` | Matches advertised IPv4 and IPv6 addresses and returns server metadata plus map dimensions, date, guests, park value, and cash when provided. |
+| `dieneuekrone` | Matches the master's gameplay address/port, optionally pinned by public `server_id`. Returns aggregate human counts, version and room metadata; no master-wide player capacity or roster is invented. Rejects stale, duplicate and ambiguous records. |
+
+## `VirtualHttp`
+
+`VirtualHttp` is an abstract `Http` subclass for an identity without a public gameplay endpoint. A concrete implementation supplies `targetId()` and performs its fixed-endpoint request in `beforeSend()` through the injected HTTP client. It must enforce its own bounded framing, deterministic identity matching and privacy rules; the base is not a generic arbitrary-URL query.
+
+The current implementation is [Chupathingy](Protocol-Options#chupathingy-invite-keyed-public-directory), which reads the public CE Delta List using an invite token. Do not extend `OfficialDirectory` merely to invent an IP/port for such a session. Virtual targets omit `host` and `query_port`; their normalized address and port fields are genuinely `null`.
 
 ## Choosing the correct model
 
-Use `JsonHttp` when the configured server owns a simple unauthenticated JSON-over-HTTP status endpoint. Use `OfficialDirectory` when a stable, official public directory is the source of status. Use a dedicated protocol for authenticated REST APIs, multiple endpoints, non-JSON responses, redirects, or custom TLS/security requirements.
+Use `JsonHttp` when the configured server owns a simple unauthenticated JSON-over-HTTP status endpoint. Use `OfficialDirectory` for a fixed official JSON directory with address/port matching, or `VirtualHttp` for a directory identity without a public network endpoint. Use a dedicated protocol for authenticated REST APIs, multiple endpoints, non-JSON responses or custom security requirements. Do not follow redirects to arbitrary destinations.
 
 All external fields remain untrusted server data. Escape them for their output context and do not allow untrusted users to select arbitrary destinations. See [security](Security) and [adding a protocol](Adding-a-Protocol).

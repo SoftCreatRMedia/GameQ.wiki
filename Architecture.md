@@ -40,6 +40,8 @@ Use a normal `new GameQ()` instance in new code. `GameQ::factory()` remains for 
 
 The selected class controls the default query-port calculation. `Server::protocolInstance()` is the non-null accessor; `Server::protocol()` is deprecated but retained for 4.x compatibility.
 
+`VirtualHttp` protocols are the explicit addressless exception: they supply a target identity rather than a public gameplay socket. Their definitions omit `host` and `query_port`; address/port properties and normalized results are `null`, and typed network accessors throw if called. See [server definitions](Servers#invite-keyed-virtual-targets).
+
 ### `GameQ\Protocol`
 
 The protocol base class defines:

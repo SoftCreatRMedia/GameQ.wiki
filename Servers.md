@@ -7,8 +7,8 @@ Every server passed to `addServer()` or `addServers()` is an associative array.
 | Key | Required | Meaning |
 |---|---:|---|
 | `type` | Yes | GameQ identifier such as `css`, `cod4`, `ut2004`, or `teamspeak3`. Identifiers are case-insensitive. |
-| `host` | Yes | Address and client/connect port, for example `example.net:27015` or `[2001:db8::10]:27015`. |
-| `id` | No | Stable result key chosen by the application. Defaults to the resolved address and client port. |
+| `host` | Normally | Address and client/connect port, for example `example.net:27015` or `[2001:db8::10]:27015`. Omit for invite-keyed virtual targets such as `chupathingy`. |
+| `id` | No | Stable result key chosen by the application. Normally defaults to the resolved address and client port; virtual targets use their protocol-defined identity. |
 | `options` | No | Per-server options such as `query_port`, credentials, or protocol-specific switches. |
 
 ```php
@@ -24,7 +24,7 @@ $gameQ->addServer([
 
 ## Client port versus query port
 
-The port in `host` is always the port players use to connect. GameQ asks the selected protocol for its query-port offset. For example, a protocol with an offset of `1` queries client port `27015` on port `27016`.
+For most network-addressed protocols, the port in `host` is the port players use to connect. GameQ asks the selected protocol for its query port. For example, a protocol with an offset of `1` queries client port `27015` on port `27016`. Some protocols use an independent fixed query-port default instead. LIMP MODE is a documented exception: `host` identifies its reachable A2S monitoring socket, not a Steam relay/gameplay endpoint. See [protocol options](Protocol-Options#additional-official-dedicated-server-integrations).
 
 If the server administrator configured a different query port, override the calculation:
 
@@ -49,6 +49,12 @@ game.example.net:27015
 An IPv6 literal must be enclosed in square brackets. Hostnames are currently resolved to IPv4 with PHP's `gethostbyname()`; use a bracketed IPv6 literal when IPv6 is required.
 
 Missing ports, invalid IP literals, unresolved hostnames, unknown protocol types, and out-of-range ports raise `GameQ\Exception\ServerException` while the server definition is added.
+
+### Invite-keyed virtual targets
+
+Chupathingy identifies a session by `options.server_invite`, not by a public IP/port. Omit both `host` and `options.query_port`; supplying either is rejected. Its default result ID is `chupathingy:<invite>`. See the [complete configuration example](Protocol-Options#chupathingy-invite-keyed-public-directory).
+
+For these targets, `Server::$ip`, `$port_client` and `$port_query` are `null`. The typed `ip()`, `portClient()` and `portQuery()` accessors throw when network metadata is unavailable. Do not substitute the directory's address or HTTPS port for a game endpoint.
 
 ## Result IDs
 

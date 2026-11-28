@@ -2,7 +2,7 @@
 
 [Home](Home) · [Protocol families](Protocol-Families) · [Protocol options](Protocol-Options)
 
-The table below is derived from every instantiable protocol class currently shipped under `src/GameQ/Protocols`. Pass the identifier from the first column as the server's `type`.
+The table below covers all **197 instantiable protocol identifiers** currently shipped under `src/GameQ/Protocols`, including compatibility aliases and generic helpers. Abstract base classes and traits are not selectable identifiers. Pass the identifier from the first column as the server's `type`.
 
 ```php
 $gameQ->addServer([
@@ -62,6 +62,7 @@ The transport column describes the protocol class's native transport. Some ident
 | `cfx` | FiveM / CitizenFX | `cfx` | `udp` | Stable |
 | `cfxinfo` | CitizenFX information helper (internal) | `cfxinfo` | `tcp` | Stable |
 | `cfxplayers` | CitizenFX player helper (internal) | `cfxplayers` | `tcp` | Stable |
+| `chupathingy` | Chupathingy CE Delta List (experimental) | `chupathingy` | `tcp` (HTTPS directory) | Beta |
 | `citadel` | Citadel | `source` | `udp` | Stable |
 | `cmw` | Chivalry Medieval Warfare | `source` | `udp` | Stable |
 | `cod` | Call of Duty | `quake3` | `udp` | Stable |
@@ -87,10 +88,13 @@ The transport column describes the protocol class's native transport. Some ident
 | `dal` | Dark and Light | `source` | `udp` | Stable |
 | `dayz` | DayZ Standalone | `source` | `udp` | Stable |
 | `dayzmod` | DayZ Mod | `source` | `udp` | Stable |
+| `delverium` | Delverium (LodestoneServer) | `source` | `udp` | Beta |
+| `dieneuekrone` | Die Neue Krone – Aufstieg zum Kaiser | `dieneuekrone` | `tcp` (HTTPS directory) | Beta |
 | `dimraeth` | Dimraeth (requires WaygateServer) | `source` | `udp` | Stable |
 | `dod` | Day of Defeat | `source` | `udp` | Stable |
 | `dods` | Day of Defeat: Source | `source` | `udp` | Stable |
 | `doom3` | Doom 3 | `doom3` | `udp` | Stable |
+| `dotquery` | Dot Query Protocol (experimental) | `dotquery` | `udp` | Beta |
 | `dow` | Days of War | `source` | `udp` | Stable |
 | `dragonwilds` | RuneScape: Dragonwilds | `dragonwilds` | `tcp` | Beta |
 | `grounded2` | Grounded 2 (requires LanternServer) | `source` | `udp` | Beta |
@@ -122,6 +126,7 @@ The transport column describes the protocol class's native transport. Some ident
 | `gtar` | Grand Theft Auto Rage | `gtar` | `ssl` | Stable |
 | `had2` | Hidden & Dangerous 2 | `gamespy2` | `udp` | Beta |
 | `halo` | Halo: Combat Evolved | `gamespy2` | `udp` | Beta |
+| `heroslegacy` | The Hero's Legacy | `source` | `udp` | Beta |
 | `hl1` | Half Life | `source` | `udp` | Stable |
 | `hl2dm` | Half Life 2: Deathmatch | `source` | `udp` | Stable |
 | `hll` | Hell Let Loose | `source` | `udp` | Stable |
@@ -141,7 +146,8 @@ The transport column describes the protocol class's native transport. Some ident
 | `l4d2` | Left 4 Dead 2 | `source` | `udp` | Stable |
 | `lhmp` | Lost Heaven | `lhmp` | `udp` | Stable |
 | `lifeisfeudal` | Life is Feudal | `source` | `udp` | Stable |
-| `luanti` | Luanti | `minetest` | `tcp` | Stable |
+| `limpmode` | LIMP MODE | `source` | `udp` | Beta |
+| `luanti` | Luanti | `luanti` | `tcp` | Stable |
 | `m2mp` | Mafia 2 Multiplayer | `m2mp` | `udp` | Stable |
 | `metin2` | Metin2 | `metin2` | `tcp` | Beta |
 | `minecraft` | Minecraft | `gamespy3` | `udp` | Stable |
@@ -158,6 +164,7 @@ The transport column describes the protocol class's native transport. Some ident
 | `nmrih` | No More Room in Hell | `source` | `udp` | Stable |
 | `novalife` | Nova-Life: Amboise | `source` | `udp` | Stable |
 | `ns2` | Natural Selection 2 | `source` | `udp` | Stable |
+| `nuclearoption` | Nuclear Option | `source` | `udp` | Beta |
 | `of` | Open Fortress | `source` | `udp` | Stable |
 | `openmp` | open.mp | `openmp` | `udp` | Stable |
 | `openrct2` | OpenRCT2 | `openrct2` | `tcp` | Stable |
@@ -177,6 +184,7 @@ The transport column describes the protocol class's native transport. Some ident
 | `rfactor` | rFactor | `source` | `udp` | Stable |
 | `rfactor2` | rFactor2 | `source` | `udp` | Stable |
 | `risingstorm2` | Rising Storm 2 | `source` | `udp` | Stable |
+| `ruinstofortress` | Ruins To Fortress | `source` | `udp` | Beta |
 | `rust` | Rust | `source` | `udp` | Stable |
 | `samp` | San Andreas Multiplayer | `samp` | `udp` | Stable |
 | `satisfactory` | Satisfactory | `satisfactory` | `udp` | Stable |
@@ -194,6 +202,7 @@ The transport column describes the protocol class's native transport. Some ident
 | `stationeers` | Stationeers | `stationeers` | `tcp` | Stable |
 | `srb2` | Sonic Robo Blast 2 | `srb2` | `udp` | Stable |
 | `stormworks` | Stormworks | `source` | `udp` | Stable |
+| `subnautica2` | Subnautica 2 (BeaconServer) | `source` | `udp` | Beta |
 | `swat4` | SWAT 4 | `gamespy2` | `udp` | Beta |
 | `teamspeak2` | TeamSpeak 2 | `teamspeak2` | `tcp` | Stable |
 | `teamspeak3` | TeamSpeak 3 | `teamspeak3` | `tcp` | Stable |
@@ -226,7 +235,15 @@ The transport column describes the protocol class's native transport. Some ident
 
 ## Query-port notes
 
-The table intentionally does not duplicate every port offset. Always place the client/connect port in `host`; GameQ calculates the known query port. Supply `options.query_port` when the server administrator changed it or when the protocol requires it, notably TeamSpeak.
+The table intentionally does not duplicate every port offset. Normally place the client/connect port in `host`; GameQ calculates the known query port. Supply `options.query_port` when the server administrator changed it or when the protocol requires it, notably TeamSpeak. Invite-keyed virtual directory targets such as `chupathingy` are an explicit exception: omit `host` and `query_port` entirely.
+
+Chupathingy uses the fixed public [CE Delta List](https://halo.milenko.org/api), keyed by `options.server_invite` (64 hexadecimal characters or a `halo://join/<token>` URI). It is not the existing GameSpy-based `halo` protocol and does not query a gameplay socket. Results can include name, map, mode, counts, roster names/team IDs, native version and map-pack metadata. `gq_address`, `gq_port_client` and `gq_port_query` are `null`; the directory address is never presented as the game's address. The join URI is invite-based. Private/unlisted sessions are unavailable; directory presence does not prove joinability. Password state, scores, team names, game latency and rules are not inferred. See [protocol options](Protocol-Options#chupathingy-invite-keyed-public-directory).
+
+Delverium requires the independent [LodestoneServer](https://github.com/HumanGenome/LodestoneServer) plugin. Gameplay defaults to UDP `27016`, with Source/A2S query on UDP `27017` (+1); `options.query_port` overrides that offset. Real Delverium Demo testing with Lodestone 0.2.6 verified empty/populated INFO, PLAYER and RULES queries and a genuine joining client. Name, counts, player names/times, plugin version, game tags and native rules are available. The tested responder always reports map `Lodestone`, not the world name, and scores were zero. Its password flag remained zero even with a join password configured. Both `password` and normalized `gq_password` preserve the advertised bit; GameQ does not verify server-side enforcement. There is no direct-join URI. Standard Source player/rules switches apply. Support remains beta pending a second compatible release.
+
+Subnautica 2 requires the independent [BeaconServer](https://github.com/HumanGenome/BeaconServer) runtime; this identifier does not query vanilla sessions. Gameplay defaults to UDP `27015`, with Source/A2S query on UDP `27017` (+2). An explicit `options.query_port` overrides that offset. Real-game testing with Beacon 0.3.135 verified empty/populated INFO, PLAYER and RULES replies, both advertised password states, and query silence after the game-plugin heartbeat expires. Results include hostname, counts, player names/durations, native version/build tags, full GameID `1962700` and four rules. `map=Awake` is the responder's fixed label, not the actual world/save name; player scores are always zero. `gq_password` describes the advertised flag only, not independently verified password enforcement. Player names may fall back to public Beacon user identifiers if the server supplies no display name. No direct-join URI is generated. Support remains beta pending captures from another compatible Beacon release.
+
+`dotquery` implements [DQP1](https://github.com/modcommunity/dot-server-query/blob/main/addons/dot_server_query/PROTOCOL.md), not its separate A2S compatibility mode. It was tested against an actual g2gfast dedicated server and upstream ENet client. Configure the operator's actual UDP query port: there is no universal default or offset. Address-bound challenges, fragmented/plain/gzip replies, conditional revisions, players, rules and native game/build sections are supported. Extra performance/statistics sections are opt-in. Game/application labels are self-reported, not identity verification. No join URI, WebSocket transport or response-signature verification is provided. Support remains beta; see [protocol options](Protocol-Options#dot-query-protocol-dqp1).
 
 RuneScape: Dragonwilds dedicated servers are discovered through the official Epic Online Services directory. Configure the server's UDP gameplay port in `host` (normally `7777`); the HTTPS directory query then requires an exact match for the public address and advertised bound port. GameQ reports the server name, world, map, current/capacity counts, password state, and build number. Dragonwilds does not expose player names, scores, teams, rules, or a safe direct-join URI through this interface. Incompatible game builds can be absent from the in-game list even while the directory still advertises the server, so compare the returned `version` build when diagnosing visibility.
 
@@ -241,5 +258,17 @@ Enshrouded uses Valve's Source/A2S protocol over UDP. The official dedicated ser
 Uptime: A Cloud Provider Sim uses Valve's Source/A2S protocol on the dedicated server's public Steam query port, UDP `27016` by default. Configure that query port in `host`, or use `options.query_port` when the server operator changed it. GameQ can return the server name, scenario, current and maximum player counts, anonymous player rows with scores and connection times, password state, and version. The dedicated server's read-only HTTP monitoring API is loopback-only and is not queried by GameQ. Gameplay uses Steam Relay, so GameQ intentionally provides no direct join link. A2S rules and teams are not exposed by the tested server build.
 
 Windrose is a special case: vanilla dedicated servers expose gameplay TCP/UDP ports but no documented status query. The `windrose` identifier therefore requires the optional [Windrose+](https://github.com/HumanGenome/WindrosePlus) plugin, which provides an authenticated JSON status API. GameQ uses the Windrose+ HTTP port `8780` by default; override it with `options.query_port` and provide the dashboard password with `options.dashboard_password`. Keep this dashboard on a trusted network or behind suitable HTTPS/firewall protection. See the [Windrose dedicated-server guide](https://playwindrose.com/dedicated-server-guide/) and the [Windrose+ documentation](https://github.com/HumanGenome/WindrosePlus) for server-side setup.
+
+### Additional dedicated-server integrations
+
+`nuclearoption` queries the official Nuclear Option dedicated server through Steam A2S. Gameplay defaults to UDP `7777`, queries to UDP `7778` (+1). The ports are independently configurable: set `options.query_port` whenever the query port is not gameplay + 1. Version 0.34.6 testing verified INFO, empty PLAYER and RULES, challenged LAN and unchallenged loopback replies, open/passworded configurations, separate custom ports, and the advertised modded flag. `map` / `gq_mapname` is the mission; native rule `ma` is the terrain. Hidden servers did not answer. No join URI is supplied. Populated/full rosters, Workshop missions and independent public-server captures remain unverified, so support is beta.
+
+`limpmode` queries the official dedicated server's Steam A2S socket, normally UDP `27016`. Put the reachable **query socket**, not a Steam FakeIP or relay endpoint, in `host`; `query_port` can override it. Version 0.68 testing verified INFO, empty PLAYER and RULES in roleplay and drift modes, including challenge exchanges across Windows/WSL. The official guide describes this as a LAN-list socket. Remote monitoring needs the operator to make that socket reachable; Internet reachability was not verified. The reported `map` is a mode label and normalizes to `gq_gametype`, not a world name. The private/passworded server advertised `password=0`. No direct join URI, stable relay-directory identity or Steam client credentials are used. Support is beta pending populated and external-network captures.
+
+`dieneuekrone` reads the [official Die Neue Krone directory](https://haas-lab.de/kaiser-serverlist/api/servers.php) over HTTPS. Configure the **master's gameplay address**, normally UDP `7777`, in `host`. Internal report UDP `7778` is not a public query port. One target represents a master and its aggregate human count, not one game room. Results include public master ID, name, version, room counts, room metadata and heartbeat age. `max_games` is not player capacity; no master-wide capacity, map, password state or player roster is invented. Optional `server_id` pins an exact public master ID; `directory_address` can match an advertised DNS spelling without resolving directory-supplied hostnames. Duplicate IDs, ambiguous endpoints and heartbeats older than 90 seconds are rejected. The fixed API needs no registration key or admin password; arbitrary directory URLs are not accepted. Controlled empty-master registration and live public-directory queries were verified. Multi-room fixtures exercise the supplied API using synthetic registrations, not joined game clients. Support remains beta.
+
+`heroslegacy` queries the official The Hero's Legacy dedicated server through A2S. Gameplay defaults to UDP `7777`; the independent query socket defaults to UDP `27016`, even when gameplay changes. Supply `options.query_port` when the query socket was changed. Version 0.9.6 testing verified INFO and empty PLAYER responses, world, counts/capacity, advertised password state and native Hardcore/difficulty tags, including independently configured ports. A2S RULES did not answer and is disabled by default; LAN-only visibility did not answer either. No admin password or join URI is used. Populated/full and simultaneous-instance tests remain unverified, so support is beta.
+
+`ruinstofortress` queries the official Ruins To Fortress dedicated server through A2S. The current tested build is **0.9.1**, with gameplay UDP `7777` and query UDP `27015`. INFO, empty PLAYER and native RULES were verified for PvP, PvE and passworded configurations. The advertised `map` is the mode and normalizes to `gq_gametype`, not a world name. No fixed custom-port offset is assumed: GameQ defaults to query `27015`, with an explicit `query_port` override. Changed gameplay ports caused the tested server to advertise query sockets that did not bind/respond; an override cannot make an absent responder available. No local administrative HTTP endpoint or RCON password is queried. Populated/full and nondefault-port configurations remain unverified. No join URI is emitted; support is beta.
 
 If a listed game has changed its query format, open an issue with a reproducible, sanitized fixture. See [adding a protocol](Adding-a-Protocol) and [tests and fixtures](Testing).

@@ -2,7 +2,7 @@
 
 [Home](Home) · [Result-field reference](Result-Fields) · [Filters](Filters)
 
-`GameQ::process()` returns one associative array per server, keyed by the server's explicit `id` or its resolved address and client port.
+`GameQ::process()` returns one associative array per server, keyed by the server's explicit `id` or its resolved address and client port. Invite-keyed virtual targets use their protocol-defined ID instead, such as `chupathingy:<invite>`.
 
 ```php
 $results = $gameQ->process();

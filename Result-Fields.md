@@ -11,9 +11,9 @@ These keys are added by the query pipeline even when a server is offline:
 | Field | Typical type | Meaning |
 |---|---|---|
 | `gq_online` | `bool` | A non-empty protocol response was parsed successfully. |
-| `gq_address` | `string` | Resolved IP address queried by GameQ. |
-| `gq_port_client` | `int` | Client/connect port supplied in `host`. |
-| `gq_port_query` | `int` | Calculated or explicitly configured query port. |
+| `gq_address` | `string\|null` | Resolved IP address queried by GameQ; `null` for addressless virtual directory targets. |
+| `gq_port_client` | `int\|null` | Port supplied in `host`; `null` for virtual directory targets. Normally a client/connect port; see protocol-specific exceptions. |
+| `gq_port_query` | `int\|null` | Calculated or explicitly configured query port; `null` for virtual directory targets. |
 | `gq_protocol` | `string` | Underlying protocol family, such as `source` or `gamespy3`. |
 | `gq_type` | `string` | Selected GameQ identifier, such as `css` or `ut2004`. |
 | `gq_name` | `string` | Human-readable name declared by the protocol class. |
@@ -21,6 +21,8 @@ These keys are added by the query pipeline even when a server is offline:
 | `gq_joinlink` | `string` | Protocol-specific join URI where supported, otherwise an empty string. |
 
 `gq_online` describes query success, not gameplay health or joinability.
+
+Chupathingy deliberately has no public network address or ports. Its validated invite-based `gq_joinlink` does not imply that those network fields are available. A directory request's duration is not game-server ping.
 
 ## Default normalized server fields
 
